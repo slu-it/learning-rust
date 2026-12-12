@@ -1,0 +1,32 @@
+[package]
+name = "learning-rust"
+version = "0.1.0"
+edition = "2024"
+# Minimum supported Rust version (MSRV). This is the only version CI tests;
+# the dependencies alone would accept an older compiler.
+rust-version = "1.100"
+description = "A small desktop GUI app for learning idiomatic Rust."
+publish = false
+
+[dependencies]
+eframe = "0.38.0"
+
+[dev-dependencies]
+# The `eframe` feature lets tests drive a full `eframe::App`, not just a `Ui` closure.
+egui_kittest = { version = "0.38.0", features = ["eframe"] }
+
+# Lints configured here apply to every target in the package (lib, bin, tests).
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+# `all` (clippy's default set) is already "warn"; it is listed to be explicit.
+# `pedantic` is opinionated, which makes it a good teacher of idiomatic style.
+# A priority below 0 lets individual lints override the group later on.
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = "thin"
+strip = true

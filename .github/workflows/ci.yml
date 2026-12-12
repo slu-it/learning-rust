@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer commit on a PR cancels the PR's in-progress run. Runs on `master` are
+# never cancelled, so every commit there gets its build artifacts.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: Check (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Installs the toolchain (incl. clippy & rustfmt) pinned in rust-toolchain.toml.
+      - name: Install Rust toolchain
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+
+      # Formatting does not depend on the OS, so checking it once is enough.
+      - name: Check formatting
+        if: runner.os == 'Linux'
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Docs
+        run: cargo doc --no-deps --locked
+        env:
+          RUSTDOCFLAGS: -D warnings
+
+  build:
+    name: Build ${{ matrix.target }}
+    needs: check
+    if: github.event_name == 'push'
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each target is the runner's native (host) target: no cross-compiling.
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - os: macos-latest
+            target: aarch64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Build release binary
+        run: cargo build --release --locked --target ${{ matrix.target }}
+
+      # A tarball keeps the binary's executable bit.
+      - name: Package binary
+        run: tar -czf learning-rust-${{ matrix.target }}.tar.gz -C target/${{ matrix.target }}/release learning-rust
+
+      # With `archive: false` the file is uploaded as-is instead of being
+      # wrapped in a zip; the artifact is then named after the file.
+      - name: Upload binary
+        uses: actions/upload-artifact@v7
+        with:
+          path: learning-rust-${{ matrix.target }}.tar.gz
+          archive: false
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Package macOS app (.dmg)
+        if: runner.os == 'macOS'
+        run: packaging/macos/build-dmg.sh ${{ matrix.target }}
+
+      - name: Upload macOS app
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v7
+        with:
+          path: target/${{ matrix.target }}/release/learning-rust-${{ matrix.target }}.dmg
+          archive: false
+          retention-days: 7
+          if-no-files-found: error

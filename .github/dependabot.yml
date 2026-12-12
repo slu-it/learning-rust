@@ -1,0 +1,25 @@
+version: 2
+updates:
+  # Crates in Cargo.toml / Cargo.lock.
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # eframe, egui and egui_kittest are released together and must stay on
+      # the same version, so they are updated in one PR.
+      egui:
+        patterns: ["eframe", "egui*", "epaint*", "emath", "ecolor"]
+
+  # The compiler version pinned in rust-toolchain.toml. When it is bumped,
+  # also raise `rust-version` in Cargo.toml.
+  - package-ecosystem: rust-toolchain
+    directory: /
+    schedule:
+      interval: weekly
+
+  # Versions of the actions used in .github/workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
