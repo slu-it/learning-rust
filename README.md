@@ -5,13 +5,16 @@ A small desktop GUI app, built with [egui](https://github.com/emilk/egui) / `efr
 ## Quick start
 
 ```sh
-cargo run              # build (debug) and start the app
+./local-dev.sh         # build (debug) and start the app (same as `cargo run`)
+./local-dev.sh watch   # rebuild and restart the app on every code change
 cargo test             # unit, integration and doc tests
 cargo clippy --all-targets -- -D warnings   # lints
 cargo fmt              # format the code
 cargo build --release  # optimized binary in target/release/learning-rust
 cargo doc --open       # browse the API docs of this crate and its dependencies
 ```
+
+Watch mode needs [watchexec](https://github.com/watchexec/watchexec): `brew install watchexec` or `cargo install --locked watchexec-cli`. Rust compiles to native code, so there is no built-in hot reload as in web development. Restarting on save is the usual workflow, and with an incremental debug build it takes a few seconds. The app restarts with fresh state, so the name you typed is gone after a change.
 
 You need [rustup](https://rustup.rs). The first `cargo` command in this directory installs the toolchain that `rust-toolchain.toml` pins.
 
@@ -26,6 +29,7 @@ You need [rustup](https://rustup.rs). The first `cargo` command in this director
 | `src/lib.rs` | The **library crate** root: declares modules (`mod app;`), re-exports the public API (`pub use`) and holds `run()`. |
 | `src/app.rs` | The `HelloApp` type: its state, how it draws itself and its unit tests. |
 | `tests/ui.rs` | Integration tests that drive the UI headlessly. |
+| `local-dev.sh` | Starts the app from source, optionally restarting it on every code change. |
 | `packaging/macos/` | `Info.plist` template and `build-dmg.sh`, which wrap the binary in a macOS `.app` inside a `.dmg`. |
 | `.github/workflows/ci.yml` | CI: fmt, clippy, tests and docs on Linux and macOS for every PR and every push to `master`; release builds for pushes to `master`. |
 | `.github/dependabot.yml` | Weekly update PRs for crates, the pinned toolchain and GitHub Actions. |
