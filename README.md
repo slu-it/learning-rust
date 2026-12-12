@@ -1,6 +1,6 @@
 # learning-rust
 
-A small desktop GUI app, built with [egui](https://github.com/emilk/egui) / `eframe`, for learning idiomatic Rust. It opens a window that says **hello world!**.
+A small desktop GUI app, built with [egui](https://github.com/emilk/egui) / `eframe`, for learning idiomatic Rust. It opens a window with a name field and greets whoever you type in, e.g. **Hello, Ferris!**, updating as you type. With the field empty it says **Hello, World!**.
 
 ## Quick start
 
@@ -36,7 +36,7 @@ Why split into a library and a binary? Code in `main.rs` can't be imported by in
 
 `cargo test` runs three kinds of tests, and this project has one example of each:
 
-1. **Unit tests** go inside the module they test, in a `#[cfg(test)] mod tests { ... }` block (see `src/app.rs`). They are compiled only for tests, and they can reach private items such as the `greeting` field.
+1. **Unit tests** go inside the module they test, in a `#[cfg(test)] mod tests { ... }` block (see `src/app.rs`). They are compiled only for tests, and they can reach private items such as the `name` field.
 2. **Integration tests** are files in `tests/`. Each one is compiled as its own crate and sees only the *public* API, the same view any other user of the crate gets. `tests/ui.rs` uses [`egui_kittest`](https://docs.rs/egui_kittest), which runs the UI without a window or GPU and finds widgets by label through the accessibility tree. One test runs the whole `eframe::App`, as the real window would; the others render just `HelloApp::show`.
 3. **Doc tests** are the code blocks in `///` doc comments (see `HelloApp::greeting`). They prove that the documentation examples actually compile and run.
 
