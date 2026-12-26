@@ -1,6 +1,6 @@
 # rustup reads this file and installs/uses exactly this toolchain for the
 # project, both locally and in CI, so everyone builds with the same compiler.
 [toolchain]
-channel = "1.100.1"
+channel = "1.101.0"
 components = ["clippy", "rustfmt"]
 profile = "minimal"
